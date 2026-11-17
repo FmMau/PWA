@@ -1,5 +1,6 @@
 import { getDB } from './dbService.js';
 import { context, request } from './apiService.js';
+import { showReportSyncNotification } from './localNotificationService.js';
 
 export const SYNC_TAG = 'aquapaz-reportes-v1';
 export async function records(store) {
@@ -10,7 +11,7 @@ export async function enqueueReport(payload) {
   const {base, session} = await context();
   if (!session?.user) throw new Error('Inicia sesión antes de guardar reportes.');
   const id = crypto.randomUUID();
-  const item = {id, base, owner: session.user.id, payload: {...payload, colonia: session.user.colonia, client_id: id}, created: new Date().toISOString(), attempts: 0};
+  const item = {id, base, owner: session.user.id, payload: {...payload, colonia: session.user.colonia, client_id: id}, created: new Date().toISOString(), attempts: 0, offline: typeof navigator !== 'undefined' && !navigator.onLine};
   const db = await getDB();
   try { await db.add('outbox', item); } finally { db.close(); }
   return item;
@@ -37,8 +38,10 @@ export async function flushOutbox() {
 async function drain(webLock) {
   const db = await getDB(), token = crypto.randomUUID();
   if (!webLock && !await acquire(db, token)) { db.close(); throw new Error('Hay otro envío en curso. Reintenta en un minuto.'); }
+  let syncedQueued = 0, activeSession = null, activeBase = null;
   try {
     const {base, session} = await context();
+    activeSession = session; activeBase = base;
     for (const item of await db.getAll('outbox')) {
       if (!session || item.base !== base || item.owner !== session.user.id) continue;
       // Renovación antes de cada petición; nunca mantener una transacción durante fetch.
@@ -51,13 +54,17 @@ async function drain(webLock) {
         await tx.objectStore('receipts').put({...item, server, sent: new Date().toISOString()});
         await tx.objectStore('outbox').delete(item.id);
         await tx.done;
+        if (item.attempts > 0 || item.offline || typeof window === 'undefined') syncedQueued++;
         console.info('[Outbox] Envío confirmado', server.id);
       } catch (error) {
         await db.put('outbox', {...item, attempts: item.attempts + 1, error: error.message});
         throw error; // El rechazo llega a sync.waitUntil para permitir reintentos.
       } finally { await notify(); }
     }
-
+    if (syncedQueued > 0 && activeSession?.user?.id) {
+      const remaining = (await db.getAll('outbox')).filter(row => row.base === activeBase && row.owner === activeSession.user.id);
+      if (!remaining.length) await showReportSyncNotification({ count: syncedQueued, owner: activeSession.user.id, base: activeBase });
+    }
   } finally {
     const tx = db.transaction('settings', 'readwrite');
     const lock = await tx.store.get('outbox-lock');
