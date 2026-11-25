@@ -1,8 +1,5 @@
 import Router from "./router/router.js";
 import { LoginView, RegisterView } from './views/AuthView.js';
-import { OperatorView } from './views/apiViews.js';
-import NotificationsView from './views/NotificationsView.js';
-import AvailableView from './views/OffersView.js';
 import { initReportSync } from './pwa/reportSync.js';
 import { context as apiContext, writeSetting } from './services/apiService.js';
 import { initConnectionStatus } from './pwa/connectionStatus.js';
@@ -13,57 +10,47 @@ import { initNotificationButton } from './pwa/notificationButton.js';
 import { unsubscribeFromPush } from './pwa/pushSubscription.js';
 window.addEventListener("load", registerSW, { once: true });
 
-import DashboardView from "./views/DashboardView.js";
-import ReportsView from "./views/ReportsView.js";
-import SupplyView from "./views/SupplyView.js";
-import TrucksView from "./views/TrucksView.js";
-import CitizenTrucksView from './views/CitizenTrucksView.js';
-import MapView from './views/MapView.js';
-import ProfileView from './views/ProfileView.js';
-import AquaHomeView from './views/AquaHomeView.js';
-import StatisticsView from "./views/StatisticsView.js";
-import ItemDetailView from "./views/ItemDetailView.js";
 import { initTheme } from "./utils/theme.js";
 import {
   registerVisit,
 } from "./utils/visitCookie.js";
 
 const routes = [
-  { path: '/mapa', view: MapView },
-  { path: '/perfil', view: ProfileView },
-  { path: '/aquahome', view: AquaHomeView },
+  { path: '/mapa', load: () => import("./views/MapView.js").then(module => module.default) },
+  { path: '/perfil', load: () => import("./views/ProfileView.js").then(module => module.default) },
+  { path: '/aquahome', load: () => import("./views/AquaHomeView.js").then(module => module.default) },
   {
     path: '/mis-pedidos',
-    view: CitizenTrucksView,
+    load: () => import("./views/CitizenTrucksView.js").then(module => module.default),
   },
   { path: '/login', view: LoginView },
   { path: '/registro', view: RegisterView },
-  { path: '/notificaciones', view: NotificationsView },
-  { path: '/operador', view: OperatorView },
-  { path: '/disponibles', view: AvailableView },
+  { path: '/notificaciones', load: () => import("./views/NotificationsView.js").then(module => module.default) },
+  { path: '/operador', load: () => import("./views/apiViews.js").then(module => module.OperatorView) },
+  { path: '/disponibles', load: () => import("./views/OffersView.js").then(module => module.default) },
   {
     path: "/",
-    view: DashboardView,
+    load: () => import("./views/DashboardView.js").then(module => module.default),
   },
   {
     path: "/reportes",
-    view: ReportsView,
+    load: () => import("./views/ReportsView.js").then(module => module.default),
   },
   {
     path: "/suministro",
-    view: SupplyView,
+    load: () => import("./views/SupplyView.js").then(module => module.default),
   },
   {
     path: "/pipas",
-    view: TrucksView,
+    load: () => import("./views/TrucksView.js").then(module => module.default),
   },
   {
     path: "/estadisticas",
-    view: StatisticsView,
+    load: () => import("./views/StatisticsView.js").then(module => module.default),
   },
   {
     path: "/item/:id",
-    view: ItemDetailView,
+    load: () => import("./views/ItemDetailView.js").then(module => module.default),
   },
 ];
 

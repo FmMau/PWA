@@ -4,7 +4,7 @@ function authView(register = false) {
   return {
     template() {
       return `<section class="auth-layout">
-        <div class="auth-intro"><a class="auth-brand" href="#/login" data-link><span class="auth-drop">◆</span> AquaPaz</a><small>La Paz, Baja California Sur</small></div>
+        <div class="auth-intro"><a class="auth-brand" href="#/login" data-link><span class="auth-drop"><img src="icons/droplet-solid-full.svg" width="26" height="26" alt=""></span> AquaPaz</a><small>La Paz, Baja California Sur</small></div>
         <div class="auth-content"><div class="auth-card"><span class="auth-eyebrow">BIENVENIDO A AQUAPAZ</span><h2>${register ? 'Crea tu cuenta' : 'Inicia sesión'}</h2><p class="auth-description">${register ? 'Forma parte de la comunidad y mantente al tanto de tu colonia.' : 'Ingresa para consultar tu colonia y dar seguimiento a tus reportes.'}</p>
         <nav class="auth-tabs" aria-label="Acceso"><a href="#/login" data-link ${!register ? 'aria-current="page"' : ''}>Iniciar sesión</a><a href="#/registro" data-link ${register ? 'aria-current="page"' : ''}>Crear cuenta</a></nav>
         <form id="${register ? 'register' : 'login'}" class="auth-form">

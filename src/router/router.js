@@ -115,17 +115,21 @@ export default class Router {
         "../views/NotFoundView.js"
       );
 
+      if (revision !== this.revision) return;
       this.root.innerHTML = NotFoundView();
+      document.body.classList.remove('route-pending');
       return;
     }
 
-    const viewModule = match.route.view;
+    const viewModule = match.route.load ? await match.route.load() : match.route.view;
+    if (revision !== this.revision) return;
 
     if (
       typeof viewModule === "object" &&
       typeof viewModule.template === "function"
     ) {
       this.root.innerHTML = viewModule.template(match.params);
+      document.body.classList.remove('route-pending');
       document.title = `AquaPaz · ${titles[path] || 'Tu comunidad, conectada'}`;
 
       if (typeof viewModule.init === "function") {
@@ -138,7 +142,9 @@ export default class Router {
 
     } else {
       const html = await viewModule(match.params);
+      if (revision !== this.revision) return;
       this.root.innerHTML = html;
+      document.body.classList.remove('route-pending');
       document.title = `AquaPaz — ${path}`;
     }
   }

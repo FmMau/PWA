@@ -1137,6 +1137,7 @@
 .page button:disabled { opacity: .6; cursor: wait; }
 
 /* Acceso y registro */
+.route-pending .app-shell { visibility: hidden; }
 .auth-page .sidebar, .auth-page .topbar, .auth-page footer { display: none; }
 .auth-page .app-shell { display: block; }
 .auth-page .app-container { margin: 0; width: 100%; }

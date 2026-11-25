@@ -20,11 +20,12 @@ export default {
     async function refresh() {
       button.disabled = true;
       try {
-        const result = await resource('/api/reportes');
+        const [result, summaryResult] = await Promise.all([resource('/api/reportes?limit=5'), resource('/api/reportes/resumen')]);
         if (!page.isConnected) return;
-        const data = result.data;
-        source.textContent = `${result.cached ? 'Copia guardada · no se pudo actualizar' : 'Datos del servidor'} · ${new Date(result.date).toLocaleString('es-MX')}`;
-        content.innerHTML = `<div class="stats-grid">${[['Reportes visibles', data.length], ...Object.entries(states).map(([state, label]) => [label, data.filter(r => r.estado === state).length])].map(([label, count]) => `<article class="stat-card"><span class="stat-label">${label}</span><strong class="stat-value">${count}</strong><span class="stat-description">Reportes de la colonia</span></article>`).join('')}</div>
+        const data = result.data.items;
+        const totals = summaryResult.data;
+        source.textContent = `${(result.cached || summaryResult.cached) ? 'Copia guardada · no se pudo actualizar' : 'Datos del servidor'} · ${new Date(result.date).toLocaleString('es-MX')}`;
+        content.innerHTML = `<div class="stats-grid">${[['Reportes de la colonia', totals.total], ...Object.entries(states).map(([state, label]) => [label, totals[state] || 0])].map(([label, count]) => `<article class="stat-card"><span class="stat-label">${label}</span><strong class="stat-value">${count}</strong><span class="stat-description">Reportes de la colonia</span></article>`).join('')}</div>
           <p class="dashboard-note">Los conteos pueden incluir varios reportes de una misma persona. La ausencia de reportes no confirma un suministro normal.</p>
           <article class="dashboard-card"><div class="section-title"><div><h3>Reportes recientes</h3><p>Hasta cinco observaciones, ordenadas por fecha cuando está disponible.</p></div><a href="#/reportes" data-link>Ver reportes →</a></div>
           ${[...data].sort((a,b) => (Date.parse(b.fecha) || 0) - (Date.parse(a.fecha) || 0)).slice(0,5).map(r => `<div class="report-preview"><strong>${e(states[r.estado] || r.estado)} · ${e(r.colonia || session?.user?.colonia)}</strong><span>${e(r.comentario || 'Sin comentario adicional')}</span><span>Folio #${e(r.id)}${r.fecha ? ` · ${e(r.fecha)}` : ''}</span></div>`).join('') || '<div class="dashboard-empty"><h3>Sin reportes para mostrar</h3><p>Las observaciones disponibles aparecerán aquí al actualizar.</p></div>'}</article>`;
