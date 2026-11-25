@@ -47,12 +47,20 @@
 .map-controls label { display:grid;gap:.4rem;color:var(--text);font-size:.8rem;flex:1;min-width:8rem; }
 .map-controls input,.map-controls select,.account-page input,.account-page select { width:100%;padding:.7rem;border:1px solid var(--border);border-radius:.65rem;background:var(--surface);color:var(--navy);font:inherit;min-width:0; }
 .colony-map { display:block;width:100%;height:30rem;background:#eaf1f5;border-radius:1rem;overflow:hidden; }
+.colony-map svg { display:block;width:100%;height:100%; }
 .colony-map path { cursor:pointer; }
 .colony-map path:hover,.colony-map path:focus { stroke:#0077c8;stroke-width:3;outline:none;fill-opacity:.85; }
 .map-legend { display:flex;flex-wrap:wrap;gap:.8rem;margin:1rem 0;font-size:.75rem;color:var(--text); }
 .map-legend span { display:flex;align-items:center;gap:.3rem; }
 .map-legend i { display:inline-block;width:.6rem;height:.6rem;border-radius:50%; }
 .map-state { font-weight:700;font-size:1.1rem!important; }
+/* Keep the footer below the viewport while the first result is loading. */
+main#app:has(> :is(#water-map, #community-data)) { min-block-size:100vh; }
+:is(#water-map, #community-data) > [data-source] { min-block-size:3.2em; }
+#water-map .map-controls label { grid-template-columns:minmax(0,1fr); }
+@media (max-width:48rem) {
+  :is(#water-map, #community-data) > [data-source] { min-block-size:4.8em; }
+}
 .community-metrics { grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:1.5rem; }
 .data-colony-row { display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:1rem 0;border-bottom:1px solid var(--border);text-decoration:none;color:var(--navy);font-size:.85rem; }
 .data-colony-row>div { display:grid;gap:.4rem; }

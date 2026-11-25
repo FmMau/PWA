@@ -2,7 +2,7 @@ import { escapeHTML as e, context } from '../services/apiService.js';
 import { catalog, loadCommunity, summarize, WATER_STATES, dateLabel } from '../services/communityService.js';
 
 export default {
-  template: () => `<section class="page" id="water-map"><div class="page-header dashboard-heading"><div><span class="page-eyebrow">TU COMUNIDAD</span><h2>Mapa del agua</h2><p>Explora los reportes de las colonias de La Paz.</p></div><button class="btn-secondary" data-refresh>Actualizar mapa</button></div><p data-source role="status" aria-live="polite"></p><div class="map-layout"><article class="home-card geographic-card"><div class="map-controls"><label>Buscar colonia<select data-colony aria-label="Seleccionar colonia"></select></label><button class="btn-secondary" data-zoom="in" aria-label="Acercar mapa">+</button><button class="btn-secondary" data-zoom="out" aria-label="Alejar mapa">−</button><button class="btn-secondary" data-reset>Ver ciudad</button></div><div data-map></div><div class="map-legend">${Object.values(WATER_STATES).map(s=>`<span><i style="background:${s.color}"></i>${s.label}</span>`).join('')}</div><p class="home-caption">Límites de colonia de AquaPaz. Selecciona una zona para consultar su estado. Último reporte por vecino, vigente durante 24 horas.</p></article><aside data-detail></aside></div></section>`,
+  template: () => `<section class="page" id="water-map"><div class="page-header dashboard-heading"><div><span class="page-eyebrow">TU COMUNIDAD</span><h2>Mapa del agua</h2><p>Explora los reportes de las colonias de La Paz.</p></div><button class="btn-secondary" data-refresh>Actualizar mapa</button></div><p data-source role="status" aria-live="polite">Cargando el mapa y los datos por colonia…</p><div class="map-layout"><article class="home-card geographic-card"><div class="map-controls"><label>Buscar colonia<select data-colony aria-label="Seleccionar colonia" disabled><option>Cargando colonias…</option></select></label><button class="btn-secondary" data-zoom="in" aria-label="Acercar mapa">+</button><button class="btn-secondary" data-zoom="out" aria-label="Alejar mapa">−</button><button class="btn-secondary" data-reset>Ver ciudad</button></div><div class="colony-map" data-map></div><div class="map-legend">${Object.values(WATER_STATES).map(s=>`<span><i style="background:${s.color}"></i>${s.label}</span>`).join('')}</div><p class="home-caption">Límites de colonia de AquaPaz. Selecciona una zona para consultar su estado. Último reporte por vecino, vigente durante 24 horas.</p></article><aside data-detail></aside></div></section>`,
   async init(container, { query = new URLSearchParams() } = {}) {
     const page = container.querySelector('#water-map');
     const { session } = await context();
@@ -13,7 +13,7 @@ export default {
       const rows = snapshot?.data.colonias || [];
       const mine = summarize(rows.find(row=>row.colonia===selected));
       const state = WATER_STATES[mine.state], w=1000/scale, h=700/scale;
-      page.querySelector('[data-map]').innerHTML = `<svg class="colony-map" viewBox="${center[0]-w/2} ${center[1]-h/2} ${w} ${h}" role="group" aria-label="Colonias de La Paz; selecciona una zona">${features.map((feature,index)=>{
+      page.querySelector('[data-map]').innerHTML = `<svg viewBox="${center[0]-w/2} ${center[1]-h/2} ${w} ${h}" role="group" aria-label="Colonias de La Paz; selecciona una zona">${features.map((feature,index)=>{
         const name=feature.properties.nombre, summary=summarize(rows.find(row=>row.colonia===name));
         const polygons=feature.geometry.type==='Polygon'?[feature.geometry.coordinates]:feature.geometry.coordinates;
         const d=polygons.map(rings=>rings.map(ring=>ring.map((point,i)=>`${i?'L':'M'}${projection(point).join(',')}`).join(' ')+' Z').join(' ')).join(' ');
@@ -38,11 +38,16 @@ export default {
         projection=([x,y])=>[30+(x*Math.cos(24.125*Math.PI/180)-minX)*factor,30+(-y-minY)*factor];
         const names=[...new Set(features.map(f=>f.properties.nombre))].sort((a,b)=>a.localeCompare(b,'es'));
         if(!names.includes(selected))selected=names[0];
-        page.querySelector('[data-colony]').innerHTML=names.map(name=>`<option value="${e(name)}">${e(name)}</option>`).join('');
+        const colonySelect = page.querySelector('[data-colony]');
+        colonySelect.disabled = !names.length;
+        colonySelect.innerHTML=names.map(name=>`<option value="${e(name)}">${e(name)}</option>`).join('');
       }
       snapshot=results[1].status==='fulfilled'?results[1].value:null;
       source.textContent=snapshot?`${snapshot.cached?'Consulta guardada · sin actualización':'Datos comunitarios'} · ${dateLabel(snapshot.date)}`:'No pudimos actualizar el agua por colonia.';
-      if(!features)source.textContent+=' El mapa de colonias no está disponible.';
+      if (!features) {
+        source.textContent += ' El mapa de colonias no está disponible.';
+        page.querySelector('[data-colony] option').textContent = 'Colonias no disponibles';
+      }
       draw();page.querySelector('[data-refresh]').disabled=false;
     }
     page.querySelector('[data-refresh]').addEventListener('click',refresh);
