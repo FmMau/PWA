@@ -23,7 +23,8 @@ try{({chromium}=require('playwright'));}catch{({chromium}=require('C:/Users/TheM
       if(path==='/api/reportes/mapa')data={colonias:[{colonia:'Centro',no_agua:3,baja_presion:1,tengo_agua:2,ultima_actualizacion:stamp,expira:expire}]};
       if(path==='/api/pipas/operador')data={perfil:null,pedido:null};
       if(path==='/api/notificaciones')data=[{id:1,titulo:'Tu pedido de agua',mensaje:'La pipa está en camino.',tipo:'pipa',fecha:stamp}];
-      if(path==='/api/pipas/pedidos')data=[{id:41,estado:'en_camino',litros:5000,colonia:'Centro',fecha:stamp}];
+      if(path==='/api/pipas/pedidos')data=['en_camino','en_sitio','completada','cancelada','solicitada','asignada']
+        .map((estado,index)=>({id:41+index,estado,litros:5000,colonia:'Centro',fecha:stamp}));
       if(path==='/api/pipas/cotizar')data={id:9,precio_centavos:48000,prueba:true,fuente:'aproximada'};
       if(path==='/api/pipas/operador/posicion')data={aceptada:true};
       if(path==='/api/pipas/ofertas')data=[{id:42,oferta_id:77,litros:5000,colonia:'Centro',precio_centavos:48000}];
@@ -67,6 +68,8 @@ try{({chromium}=require('playwright'));}catch{({chromium}=require('C:/Users/TheM
     await page.goto('http://127.0.0.1:4182/#/pipas');
     const marker=page.locator('.delivery-marker');
     await marker.waitFor();
+    await page.locator('[data-action=location][data-id="41"]').waitFor();
+    assert.deepEqual(await page.locator('[data-action=location]').evaluateAll(buttons=>buttons.map(button=>button.dataset.id)),['41','42']);
     assert.equal(await page.locator('#order input:not([type=hidden])').count(),0);
     await page.locator('#order [type=submit]').click();
     await page.waitForFunction(()=>document.querySelector('[data-feedback]').textContent.includes('Elige el punto'));

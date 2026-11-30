@@ -63,7 +63,16 @@ function apiView(title,path,render,forms='',actions={}) {
 }
 const button=(action,id,text,extra='')=>`<button class="btn-primary" data-action="${action}" data-id="${e(id)}" ${extra}>${text}</button>`;
 const orderFields=select('litros','Litros',[5000,10000,20000])+deliveryMapTemplate;
-export const TrucksApiView=apiView('Pedidos de pipas','/api/pipas/pedidos',(data,cached)=>data.map(o=>card(o)+(cached?'':(['solicitada','asignada'].includes(o.estado)?button('cancel',o.id,'Cancelar pedido'):'')+(o.estado==='asignada'&&o.precio_centavos&&!o.precio_aceptado_en?`<p>Total: ${(o.precio_centavos/100).toFixed(2)} MXN · llegada ${e(o.llegada_estimada_minutos)} minutos</p>${button('accept-price',o.id,'Aceptar este precio')} ${button('reject-price',o.id,'Rechazar y cancelar')}`:'')+button('location',o.id,'Consultar ubicación de entrega'))).join('')||'<p>Sin pedidos.</p>',form('order','Solicitar pipa',orderFields),{
+export const TrucksApiView=apiView('Pedidos de pipas','/api/pipas/pedidos',(data,cached)=>data.map(o=>{
+  if(cached)return card(o);
+  const canCancel=['solicitada','asignada'].includes(o.estado);
+  const canTrack=['en_camino','en_sitio'].includes(o.estado);
+  const pendingPrice=o.estado==='asignada'&&o.precio_centavos&&!o.precio_aceptado_en;
+  return card(o)
+    +(canCancel?button('cancel',o.id,'Cancelar pedido'):'')
+    +(pendingPrice?`<p>Total: ${(o.precio_centavos/100).toFixed(2)} MXN · llegada ${e(o.llegada_estimada_minutos)} minutos</p>${button('accept-price',o.id,'Aceptar este precio')} ${button('reject-price',o.id,'Rechazar y cancelar')}`:'')
+    +(canTrack?button('location',o.id,'Consultar ubicación de la pipa'):'');
+}).join('')||'<p>Sin pedidos.</p>',form('order','Solicitar pipa',orderFields),{
  order:async data=>{
   // Se retiene la misma clave y payload tras error/timeout para recuperar una respuesta perdida.
   const {readSetting,writeSetting,context}=await import('../services/apiService.js');const {base,session}=await context();if(!session)throw new Error('Inicia sesión.');
