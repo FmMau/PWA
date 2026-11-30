@@ -2,7 +2,7 @@ import { flushOutbox, SYNC_TAG } from './src/services/outboxService.js';
 import { handleNotificationClick } from './src/pwa/notificationClick.js';
 import { handlePush } from './src/pwa/pushMessage.js';
 
-const CACHE_VERSION = 'aquapaz-app-shell-v26';
+const CACHE_VERSION = 'aquapaz-app-shell-v27';
 const APP_BASE = new URL('./', self.location.href);
 const LOCAL_RESOURCES = [
   'index.html', 'manifest.json',
@@ -19,7 +19,7 @@ const LOCAL_RESOURCES = [
   'src/views/OffersView.js',
   'src/views/NotificationsView.js',
   ...['registerSW', 'connectionStatus', 'diagnostics', 'cacheDebug', 'installPrompt', 'installButton'].map(n => `src/pwa/${n}.js`),
-  'src/components/ItemCard.js', 'src/services/geolocationService.js',
+  'src/components/ItemCard.js', 'src/components/DeliveryMap.js', 'src/services/geolocationService.js',
   ...['Dashboard', 'ItemDetail', 'Map', 'NotFound', 'Reports', 'Statistics', 'Storage', 'Supply', 'Trucks'].map(n => `src/views/${n}View.js`),
   ...['WeatherService', 'dbService', 'itemsService', 'truckDbService', 'apiService', 'outboxService'].map(n => `src/services/${n}.js`),
   'src/pwa/reportSync.js', 'src/views/AuthView.js', 'src/views/apiViews.js', 'src/views/ReportManagementView.js', 'src/views/CitizenReportsView.js',

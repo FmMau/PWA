@@ -10,6 +10,10 @@ try{({chromium}=require('playwright'));}catch{({chromium}=require('C:/Users/TheM
     const context=await browser.newContext({serviceWorkers:'block',viewport:{width:1440,height:1050},permissions:['geolocation'],geolocation:{latitude:24.12,longitude:-110.32,accuracy:20}});
     const errors=[],requests=[],mutations=[];let outage=false,profile={id:7,nombre:'María López',email:'test@example.test',telefono:'6121234567',colonia:'Centro'};
     const stamp=new Date().toISOString(),expire=new Date(Date.now()+86400000).toISOString();
+    await context.route('https://tile.openstreetmap.org/**', route => route.fulfill({
+      contentType:'image/png',
+      body:fs.readFileSync('icons/manifest-icon-192.png'),
+    }));
     await context.route('https://aquapaz-api-production.up.railway.app/**',async route=>{
       const req=route.request(),path=new URL(req.url()).pathname;requests.push(path);
       if(['POST','PUT'].includes(req.method()))mutations.push({path,body:req.postDataJSON()});
@@ -60,14 +64,32 @@ try{({chromium}=require('playwright'));}catch{({chromium}=require('C:/Users/TheM
     await page.screenshot({path:'test-results/citizen-web/aquahome-mobile.png',fullPage:true});
     await page.locator('[data-create] input').fill('Nuevo recipiente');await page.locator('[data-create] button').click();await page.locator('[data-secret][open]').waitFor();
     assert.match(await page.locator('[data-key]').innerText(),/test-secret/);await page.locator('[data-close]').click();assert.equal(await page.locator('[data-key]').innerText(),'');
-    await page.goto('http://127.0.0.1:4182/#/pipas');await page.waitForFunction(()=>document.querySelector('#order [name=colonia]')?.value==='Centro');assert.equal(await page.locator('#order [name=colonia]').inputValue(),'Centro');
+    await page.goto('http://127.0.0.1:4182/#/pipas');
+    const marker=page.locator('.delivery-marker');
+    await marker.waitFor();
+    assert.equal(await page.locator('#order input:not([type=hidden])').count(),0);
+    await page.locator('#order [type=submit]').click();
+    await page.waitForFunction(()=>document.querySelector('[data-feedback]').textContent.includes('Elige el punto'));
+    await page.locator('[data-locate-delivery]').click();
+    await page.waitForFunction(()=>document.querySelector('#order [name=latitud]').value==='24.12');
+    await marker.scrollIntoViewIfNeeded();
+    const pin=await marker.boundingBox();
+    await page.mouse.move(pin.x+pin.width/2,pin.y+pin.height/2);
+    await page.mouse.down();
+    await page.mouse.move(pin.x+pin.width/2+48,pin.y+pin.height/2+32,{steps:5});
+    await page.mouse.up();
+    const latitude=Number(await page.locator('#order [name=latitud]').inputValue());
+    const longitude=Number(await page.locator('#order [name=longitud]').inputValue());
+    assert.ok(latitude<24.12 && longitude>-110.32);
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'Pipas mobile overflow');
     await page.screenshot({path:'test-results/citizen-web/pipas-mobile.png',fullPage:true});
-    await page.locator('#order [name=direccion]').fill('Calle de prueba 123');await page.locator('#order [name=referencias]').fill('Ninguna');
-    await page.locator('#delivery-coordinates').evaluate(element=>element.open=true);await page.locator('#order [name=latitud]').fill('24.12');await page.locator('#order [name=longitud]').fill('-110.32');
     page.once('dialog',dialog=>dialog.accept());await page.locator('#order [type=submit]').click();
     await page.waitForFunction(()=>document.querySelector('[data-feedback]').textContent.includes('se guardaron'));
     const sentOrder=mutations.find(row=>row.path==='/api/pipas/pedidos');assert.equal(sentOrder.body.cotizacion_id,9);assert.equal(sentOrder.body.aceptar_cotizacion,true);assert.equal(sentOrder.body.precio_centavos,48000);
+    assert.equal(sentOrder.body.latitud,latitude);
+    assert.equal(sentOrder.body.longitud,longitude);
+    assert.equal(sentOrder.body.colonia,'Centro');
+    assert.equal(await page.locator('#order [name=latitud]').inputValue(),'');
     await page.goto('http://127.0.0.1:4182/#/disponibles');await page.locator('[data-accept="42"]').waitFor();
     await page.locator('[data-position]').click();await page.waitForFunction(()=>document.querySelector('[data-position-status]').textContent.startsWith('Ubicación compartida'));
     const position=mutations.find(row=>row.path==='/api/pipas/operador/posicion');assert.equal(position.body.precision,20);assert.ok(Number.isSafeInteger(position.body.observada_en));
