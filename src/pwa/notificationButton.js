@@ -70,11 +70,6 @@ async function watchPermission() {
 }
 
 export function initNotificationButton() {
-  const element = button();
-  if (!element || element.dataset.initialized === 'true') return;
-  element.dataset.initialized = 'true';
-
-  paint();
   watchPermission();
   const synchronize = async () => {
     try { await syncSubscription(); }
@@ -85,7 +80,14 @@ export function initNotificationButton() {
   window.addEventListener('pwa-registration', () => synchronize().catch(console.warn));
   window.addEventListener('auth-change', () => synchronize().catch(console.warn));
   window.addEventListener('online', () => synchronize().catch(console.warn));
+  window.addEventListener('focus', paint);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') paint();
+  });
+}
 
+export function mountNotificationButton() {
+  paint();
   const help = document.getElementById('notification-help');
 
   document.getElementById('notification-help-button')?.addEventListener('click', () => {
@@ -93,12 +95,12 @@ export function initNotificationButton() {
     if (!help.open) help.showModal();
   });
 
-  document.getElementById('notification-recheck-button')?.addEventListener('click', () => {
+  document.getElementById('notification-recheck-button').onclick = () => {
     dismissed = false;
     requestError = '';
     paint();
     help.close();
-  });
+  };
 
   button()?.addEventListener('click', async () => {
     if (requesting || dismissed || ['denied', 'unsupported'].includes(getPermission())) return;
@@ -120,8 +122,4 @@ export function initNotificationButton() {
     }
   });
 
-  window.addEventListener('focus', paint);
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') paint();
-  });
 }

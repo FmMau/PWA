@@ -1,8 +1,13 @@
-.notification-permission-control {
+.notification-header-controls {
   display: grid;
   gap: 0.3rem;
+}
 
-  max-width: 15rem;
+.notification-header-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: .5rem;
 }
 
 .notification-permission-button {

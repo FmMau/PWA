@@ -99,30 +99,12 @@
         </div>
 
         <div class="topbar-actions">
-          <span id="connection-status" class="connection-status" role="status" aria-live="polite"></span>
+          <span id="connection-status" class="connection-status" role="status" aria-live="polite">
+            <i class="fa-solid fa-wifi" aria-hidden="true"></i>
+            <span class="connection-status-text"></span>
+          </span>
 
-          <div class="notification-permission-control">
-            <button
-              id="notify-btn"
-              class="notification-permission-button"
-              type="button"
-              aria-describedby="notification-permission-status"
-            >
-              <i class="fa-regular fa-bell" aria-hidden="true"></i>
-              <span>Activar notificaciones</span>
-            </button>
-            <span id="notification-permission-status" role="status" aria-live="polite"></span>
-            <button
-              id="notification-help-button"
-              class="notification-help-button"
-              type="button"
-              hidden
-            >
-              Cómo habilitarlas
-            </button>
-          </div>
-
-          <button id="install-app-button" class="install-app-button" type="button" hidden>
+          <button id="install-app-button" class="install-app-button" type="button" aria-label="Instalar app" title="Instalar app" hidden>
             <i class="fa-solid fa-download" aria-hidden="true"></i>
             <span>Instalar app</span>
           </button>
@@ -136,9 +118,9 @@
             <i class="fa-solid fa-moon"></i>
           </button>
 
-          <button class="notification-button" aria-label="Notificaciones">
-            <i class="fa-regular fa-bell"></i>
-          </button>
+          <a class="topbar-button notification-button" href="#/notificaciones" data-link aria-label="Notificaciones" title="Notificaciones">
+            <i class="fa-regular fa-bell" aria-hidden="true"></i>
+          </a>
 
           <button id="logout-button" class="topbar-button" type="button" title="Cerrar sesión" aria-label="Cerrar sesión"><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i></button>
           <a class="profile-link" href="#/perfil" data-link aria-label="Abrir mi perfil"><div class="user-info">

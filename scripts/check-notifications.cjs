@@ -24,6 +24,10 @@ let chromium;try{({chromium}=require('playwright'));}catch{({chromium}=require('
    Object.defineProperty(Notification,'requestPermission',{configurable:true,value:async()=>{window.permissionRequests++;window.hadGesture=navigator.userActivation.isActive;window.testPermission='granted';return 'granted';}});
   });
   const p=await ui.newPage();await p.goto(origin);await signIn(p);assert.equal(await p.evaluate(()=>window.permissionRequests),0);
+  assert.equal(await p.locator('#notify-btn').count(),0);
+  await p.getByRole('link',{name:'Notificaciones',exact:true}).click();
+  await p.locator('.notification-header-buttons [data-refresh]').waitFor();
+  assert.equal(await p.locator('.notification-header-buttons #notify-btn').count(),1);
   await p.locator('#notify-btn').click();await p.waitForFunction(()=>document.querySelector('#notify-btn').dataset.permission==='granted');
   assert.equal(await p.evaluate(()=>window.permissionRequests),1);assert.equal(await p.evaluate(()=>window.hadGesture),true);
   assert.equal(await p.locator('#notification-permission-status').isVisible(),false);
@@ -34,6 +38,9 @@ let chromium;try{({chromium}=require('playwright'));}catch{({chromium}=require('
   const context=await browser.newContext({permissions:['notifications'],viewport:{width:390,height:844}});await mock(context);
   const page=await context.newPage();const errors=[];page.on('pageerror',error=>errors.push(error.message));
   await page.goto(origin+'/?sync=off');await page.evaluate(()=>navigator.serviceWorker.ready);await page.waitForFunction(()=>!!navigator.serviceWorker.controller);await signIn(page);
+  const wifi=page.locator('#connection-status');
+  assert.equal(await wifi.getAttribute('title'),'Conexión disponible');
+  assert.ok((await wifi.boundingBox()).width<32);
   await page.evaluate(()=>{window.nativeNotices=0;ServiceWorkerRegistration.prototype.showNotification=async()=>{window.nativeNotices++;};});
   fs.mkdirSync('test-results/report-notifications',{recursive:true});
   await page.screenshot({path:'test-results/report-notifications/report-mobile.png',fullPage:true});
@@ -48,6 +55,7 @@ let chromium;try{({chromium}=require('playwright'));}catch{({chromium}=require('
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
   await page.goto(origin+'/?sync=off#/reportes');await page.locator('#reporte-form').waitFor();
   offline=true;await context.setOffline(true);await page.reload();await page.locator('#reporte-form').waitFor();
+  assert.equal(await wifi.getAttribute('data-offline'),'true');
   await page.locator('#r-comment').fill('Reporte guardado sin conexión.');await page.locator('#reporte-form [type=submit]').click();
   await page.waitForFunction(()=>!document.querySelector('[data-pending]').hidden);
   assert.match(await page.locator('#report-feedback').innerText(),/guardado/);

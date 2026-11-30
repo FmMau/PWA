@@ -81,7 +81,6 @@ async function updateAccountHeader() {
 window.addEventListener('auth-change', updateAccountHeader);
 window.addEventListener('profile-change', updateAccountHeader);
 updateAccountHeader().catch(console.error);
-document.querySelector('.notification-button').addEventListener('click', () => router.navigate('/notificaciones'));
 
 document.getElementById('logout-button').addEventListener('click', async () => {
   try { await unsubscribeFromPush(); }

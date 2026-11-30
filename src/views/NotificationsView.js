@@ -1,10 +1,27 @@
 import { resource, request, escapeHTML as e } from '../services/apiService.js';
 import { dateLabel } from '../services/communityService.js';
+import { mountNotificationButton } from '../pwa/notificationButton.js';
 
 export default {
-  template: () => `<section class="page notifications-page" data-api-page id="notifications-page"><div class="page-header dashboard-heading"><div><span class="page-eyebrow">TU COMUNIDAD</span><h2>Notificaciones</h2><p>Lo que ocurre en tu colonia y las novedades de tus pedidos.</p></div><button class="btn-secondary" data-refresh>Actualizar</button></div><p data-feedback role="status" aria-live="polite"></p><div data-notices></div></section>`,
+  template: () => `<section class="page notifications-page" data-api-page id="notifications-page">
+    <div class="page-header dashboard-heading">
+      <div><span class="page-eyebrow">TU COMUNIDAD</span><h2>Notificaciones</h2><p>Lo que ocurre en tu colonia y las novedades de tus pedidos.</p></div>
+      <div class="notification-header-controls">
+        <div class="notification-header-buttons">
+          <button type="button" class="btn-secondary" data-refresh>Actualizar</button>
+          <button type="button" id="notify-btn" class="notification-permission-button" aria-describedby="notification-permission-status" hidden>
+            <i class="fa-regular fa-bell" aria-hidden="true"></i><span>Activar avisos push</span>
+          </button>
+        </div>
+        <span id="notification-permission-status" role="status" aria-live="polite" hidden></span>
+        <button type="button" id="notification-help-button" class="notification-help-button" hidden>Cómo habilitarlas</button>
+      </div>
+    </div>
+    <p data-feedback role="status" aria-live="polite"></p><div data-notices></div>
+  </section>`,
   async init(container, { query = new URLSearchParams() } = {}) {
     const page=container.querySelector('#notifications-page'),feedback=page.querySelector('[data-feedback]');
+    mountNotificationButton();
     let snapshot,items=[],busy=false,focused=false;
     const selected=query.get('reporte');
     function render(){

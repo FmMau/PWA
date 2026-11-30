@@ -2,7 +2,7 @@ import { flushOutbox, SYNC_TAG } from './src/services/outboxService.js';
 import { handleNotificationClick } from './src/pwa/notificationClick.js';
 import { handlePush } from './src/pwa/pushMessage.js';
 
-const CACHE_VERSION = 'aquapaz-app-shell-v27';
+const CACHE_VERSION = 'aquapaz-app-shell-v28';
 const APP_BASE = new URL('./', self.location.href);
 const LOCAL_RESOURCES = [
   'index.html', 'manifest.json',

@@ -91,7 +91,7 @@ export default class Router {
       '/operador': 'Operador de pipa',
       '/disponibles': 'Pedidos disponibles',
     };
-    document.querySelectorAll('.sidebar-nav a').forEach(link => {
+    document.querySelectorAll('.sidebar-nav a, .topbar a[data-link]').forEach(link => {
       if (link.getAttribute('href') === `#${path}`) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
     });

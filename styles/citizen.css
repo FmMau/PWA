@@ -135,8 +135,13 @@ main#app:has(> :is(#water-map, #community-data)) { min-block-size:100vh; }
   .sidebar-nav { position:fixed;bottom:0;left:0;right:0;z-index:1000;margin:0;padding:.5rem .25rem calc(.6rem + env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));overflow:visible;gap:0; }
   .sidebar-nav a { flex-direction:column;justify-content:center;gap:.4rem;padding:.45rem .1rem;font-size:.65rem;border-radius:.6rem;min-width:0; }
   .sidebar-nav a[aria-current=page] { box-shadow:none; }.sidebar-nav .nav-report .nav-icon { background:var(--blue);color:white;width:2.7rem;height:2.7rem;border-radius:50%;margin-top:-1.6rem;box-shadow:0 4px 15px #0077c833; }
-  .app-container { padding-bottom:5.5rem; }.topbar { padding:.65rem 1.25rem;border-top:1px solid var(--border); }.topbar-eyebrow{display:none;}.topbar-title{font-size:.9rem;}.topbar-actions{gap:.35rem;width:100%;justify-content:flex-start;}.notification-permission-control{margin-right:auto;}.notification-button{margin-left:auto;}
-  .topbar>div:first-child{display:none;}.topbar-actions{display:grid;grid-template-columns:repeat(4,2.5rem) minmax(0,1fr);align-items:start;}.topbar-actions #theme-toggle{grid-column:1;grid-row:1;}.topbar-actions .notification-button{grid-column:2;grid-row:1;margin:0;}.topbar-actions #logout-button{grid-column:3;grid-row:1;}.topbar-actions .profile-link{grid-column:4;grid-row:1;}.topbar-actions .connection-status{grid-column:1/-1;grid-row:2;justify-self:start;}.topbar-actions .notification-permission-control{grid-column:1/-1;grid-row:3;margin:0;}.topbar-actions #install-app-button{grid-column:5;grid-row:1;justify-self:end;}.topbar-actions #install-app-button span{display:none;}
+  .app-container { padding-bottom:5.5rem; }
+  .topbar { min-height: 0; padding: .45rem 1.25rem; border-top: 1px solid var(--border); }
+  .topbar > div:first-child { display: none; }
+  .topbar-actions { width: 100%; gap: .35rem; }
+  .topbar-actions .connection-status { margin-inline-end: auto; }
+  .topbar-actions #install-app-button { width: 2.5rem; padding-inline: 0; }
+  .topbar-actions #install-app-button span { display: none; }
   main#app{padding:1.25rem;}.home-heading h2{font-size:1.7rem;}.home-secondary{grid-template-columns:1fr;}.water-hero,.home-card{padding:1.2rem;}.home-columns{gap:1.25rem;}.community-metrics{grid-template-columns:1fr;}.colony-map{height:24rem;}.data-colony-row{align-items:flex-start;}.data-colony-row>span{text-align:right;}.map-controls .btn-secondary{padding:.6rem;}.aquahome-promo{gap:.8rem;}.home-feature-icon{width:3rem;height:3rem;font-size:1.5rem;}.profile-link{display:flex;}.profile-link .user-info{display:flex;}.profile-link .user-info>div:not(.user-avatar){display:none;}.profile-link .user-avatar{width:2.5rem;height:2.5rem;}.auth-page .sidebar-nav{display:none;}.auth-page .app-container{padding-bottom:0;}
 }
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important;}}
